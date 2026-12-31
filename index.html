@@ -1,0 +1,320 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bookbinder — Booklet Imposition</title>
+<meta name="description" content="Turn any PDF into a print-ready booklet: signature imposition, flyleafs, duplex or single-sided fronts/backs. On-device only.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050911;--panel:rgba(8,22,40,.92);--cy:#00f0ff;--or:#ffaa00;--tx:#dff7ff;--mut:#8fb8c9;--line:rgba(0,240,255,.32);--clip:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font-family:Rajdhani,system-ui,sans-serif;background:var(--bg);color:var(--tx);
+background-image:linear-gradient(rgba(0,240,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.05) 1px,transparent 1px);background-size:36px 36px}
+header{padding:22px 16px 4px;max-width:1100px;margin:auto}
+.kicker{font-family:"Share Tech Mono",monospace;font-size:11px;letter-spacing:.34em;color:var(--or);text-transform:uppercase}
+h1{margin:4px 0 0;font-family:Orbitron,sans-serif;font-weight:900;font-size:clamp(28px,6vw,46px);letter-spacing:.06em;color:#fff}
+h1 b{color:var(--cy)}h1 i{color:var(--or);font-style:normal}
+.sub{color:var(--mut);margin:8px 0 0;font-size:17px;line-height:1.45;max-width:720px}
+main{max-width:1100px;margin:auto;padding:16px}
+.drop{border:2px dashed var(--line);background:var(--panel);clip-path:var(--clip);padding:34px 18px;text-align:center;cursor:pointer}
+.drop.over{border-color:var(--or);background:rgba(255,170,0,.08)}
+.drop .big{font-family:Orbitron,sans-serif;font-size:20px;color:#fff;letter-spacing:.05em}
+.drop p{color:var(--mut);margin:8px 0 0}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0;align-items:center}
+button,.btn{border:1px solid var(--line);background:rgba(0,240,255,.08);color:var(--tx);padding:11px 18px;cursor:pointer;font:700 16px Rajdhani,sans-serif;letter-spacing:.04em;clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px);min-height:44px}
+button:hover{border-color:var(--cy)}button:disabled{opacity:.35;cursor:default}
+button.primary{background:var(--cy);color:#03222b;border-color:var(--cy)}
+button.warn{background:rgba(255,170,0,.14);border-color:rgba(255,170,0,.55)}
+#menuBtn{position:fixed;top:12px;right:12px;z-index:60;width:48px;height:48px;padding:0;font-size:20px;background:rgba(5,9,17,.92)}
+#panel{position:fixed;top:68px;right:12px;z-index:59;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 84px);overflow:auto;background:var(--panel);border:1px solid var(--line);clip-path:var(--clip);padding:16px;display:none}
+body.ui-open #panel{display:block}
+#panel h2{font-family:Orbitron,sans-serif;font-size:15px;letter-spacing:.08em;margin:2px 0 12px;color:#fff}
+#panel label{display:block;font-family:"Share Tech Mono",monospace;font-size:11px;letter-spacing:.18em;color:var(--cy);text-transform:uppercase;margin:13px 0 5px}
+#panel select,#panel input[type=number]{width:100%;padding:10px;background:rgba(2,10,20,.92);color:#fff;border:1px solid var(--line);font:600 16px Rajdhani,sans-serif;min-height:44px}
+#panel .chk{display:flex;gap:10px;align-items:center;font-family:Rajdhani,sans-serif;font-size:16px;letter-spacing:0;text-transform:none;color:var(--tx);margin:12px 0 0;cursor:pointer}
+#panel .chk input{width:20px;height:20px;accent-color:var(--cy)}
+.hint{color:var(--mut);font-size:14px;line-height:1.4;margin:6px 0 0}
+#status{font-family:"Share Tech Mono",monospace;font-size:13px;color:var(--or);min-height:20px;margin:6px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.stat{background:var(--panel);border:1px solid var(--line);clip-path:var(--clip);padding:12px}
+.stat b{display:block;font-family:Orbitron,sans-serif;font-size:24px;color:#fff}
+.stat span{font-family:"Share Tech Mono",monospace;font-size:10px;letter-spacing:.2em;color:var(--mut);text-transform:uppercase}
+h2.sec{font-family:Orbitron,sans-serif;letter-spacing:.06em;color:#fff;margin:26px 0 10px;font-size:20px}
+.sig{margin:0 0 18px}.sig h3{font-family:"Share Tech Mono",monospace;color:var(--or);letter-spacing:.2em;font-size:12px;text-transform:uppercase;margin:0 0 8px}
+.sheets{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.sheet{background:#eef6f8;color:#123;border:1px solid var(--line);padding:8px}
+.sheet .cap{font-family:"Share Tech Mono",monospace;font-size:10px;letter-spacing:.16em;color:#567;text-transform:uppercase;margin:0 0 6px}
+.side{display:flex;border:1px solid #b9ccd4;background:#fff;margin:0 0 6px}
+.side:last-child{margin:0}
+.pg{flex:1;aspect-ratio:.72;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px dashed #9db6c0;position:relative}
+.pg:last-child{border-right:0}
+.pg b{font-family:Orbitron,sans-serif;font-size:26px;color:#0a2c3a}
+.pg span{font-family:"Share Tech Mono",monospace;font-size:9px;letter-spacing:.14em;color:#789;text-transform:uppercase}
+.pg.blank{background:repeating-linear-gradient(45deg,#fff,#fff 8px,#eef4f6 8px,#eef4f6 16px)}
+.pg.fly{background:#fff4dd}.pg.rot b{transform:rotate(180deg)}
+ol.steps{line-height:1.65;font-size:17px;color:var(--tx);padding-left:24px;max-width:760px}
+ol.steps b{color:var(--cy)}
+footer{color:var(--mut);padding:10px 16px 40px;max-width:1100px;margin:auto;font-size:15px;line-height:1.5}
+@media(max-width:700px){header{padding-right:72px}.drop{padding:26px 14px}}
+</style></head><body>
+<button id="menuBtn" aria-label="Toggle options" aria-expanded="false">☰</button>
+<aside id="panel" aria-label="Booklet options">
+<h2>BOOKLET OPTIONS</h2>
+<label for="paper">Paper (sheet, landscape)</label>
+<select id="paper"><option value="a4">A4 — 297 × 210 mm</option><option value="letter">US Letter — 11 × 8.5 in</option><option value="a3">A3 — 420 × 297 mm</option><option value="tabloid">Tabloid — 17 × 11 in</option></select>
+<label for="sig">Pages per signature</label>
+<select id="sig"><option value="0">Whole book, one signature</option><option value="4">4 pages (1 sheet)</option><option value="8">8 pages (2 sheets)</option><option value="12">12 pages (3 sheets)</option><option value="16" selected>16 pages (4 sheets)</option><option value="20">20 pages (5 sheets)</option><option value="24">24 pages (6 sheets)</option><option value="32">32 pages (8 sheets)</option></select>
+<p class="hint">Signatures are folded groups sewn/stapled together. 16 is a good default for a home-stapled booklet.</p>
+<label for="flyF">Front flyleafs (blank pages)</label>
+<input id="flyF" type="number" min="0" max="8" step="1" value="0">
+<label for="flyB">Back flyleafs (blank pages)</label>
+<input id="flyB" type="number" min="0" max="8" step="1" value="0">
+<label for="mode">Output order</label>
+<select id="mode">
+<option value="duplex" selected>Duplex — front/back interleaved</option>
+<option value="fronts-backs">Single-sided — all fronts, then all backs</option>
+<option value="fronts">Single-sided — fronts only</option>
+<option value="backs">Single-sided — backs only</option>
+</select>
+<label for="margin">Outer margin (mm)</label>
+<input id="margin" type="number" min="0" max="25" step="1" value="6">
+<label for="creep">Creep per nested sheet (mm)</label>
+<input id="creep" type="number" min="0" max="3" step="0.1" value="0">
+<p class="hint">Creep shifts inner sheets toward the spine to compensate for paper thickness. 0.1–0.3 mm is typical for thick signatures.</p>
+<label class="chk"><input id="altRot" type="checkbox"> Alternate rotation — rotate back sides 180°</label>
+<p class="hint">For printers that duplex on the long edge, or manual flip-on-long-edge workflows.</p>
+<label class="chk"><input id="marks" type="checkbox" checked> Fold + crop marks</label>
+<label class="chk"><input id="fit" type="checkbox" checked> Scale pages to fit half-sheet</label>
+</aside>
+
+<header>
+<div class="kicker">SiOV Creator Tool · Print Shop</div>
+<h1>BOOK<b>BINDER</b><i>.</i></h1>
+<p class="sub">Drop in a PDF, get a print-ready booklet out. Pages are reordered into folded signatures — print double-sided, fold in half, staple the spine. Everything happens on your device; your PDF never leaves it.</p>
+</header>
+<main>
+<div class="drop" id="drop" role="button" tabindex="0" aria-label="Upload PDF">
+<div class="big">DROP PDF HERE</div>
+<p>or tap to choose a file · reading order in, booklet order out</p>
+</div>
+<input id="file" type="file" accept="application/pdf,.pdf" hidden>
+<div class="bar">
+<button id="sample" class="warn">Try a 32-page sample</button>
+<button id="generate" class="primary" disabled>Generate booklet PDF</button>
+<button id="opts">☰ Options</button>
+</div>
+<div id="status" role="status"></div>
+<div class="stats" id="stats" hidden>
+<div class="stat"><b id="stPages">–</b><span>Source pages</span></div>
+<div class="stat"><b id="stPadded">–</b><span>Booklet pages</span></div>
+<div class="stat"><b id="stSheets">–</b><span>Sheets of paper</span></div>
+<div class="stat"><b id="stSigs">–</b><span>Signatures</span></div>
+</div>
+<h2 class="sec" id="prevTitle" hidden>Page-order preview</h2>
+<div id="preview"></div>
+<h2 class="sec">Print, fold, staple</h2>
+<ol class="steps">
+<li><b>Print</b> the generated PDF at 100% scale (not “fit to page”), landscape, double-sided flipping on the <b>short edge</b>. Single-sided mode: print all fronts, flip the stack, then print the backs.</li>
+<li><b>Stack</b> each signature in sheet order, front side up. Signatures stack in order, first on top.</li>
+<li><b>Fold</b> each signature in half along the centre fold mark, crease hard with a bone folder or spoon back.</li>
+<li><b>Staple</b> through the fold — a long-arm or saddle stapler, two or three staples — or sew the signatures together for a thicker book.</li>
+<li><b>Trim</b> the fore-edge if inner pages creep out past the cover.</li>
+</ol>
+</main>
+<footer>Bookbinder runs entirely in your browser (pdf-lib). No upload, no account, no tracking. Page counts are padded with blanks to a multiple of four per signature, shown hatched in the preview.</footer>
+
+<script>
+"use strict";
+/* Bookbinder app code — end marker: BOOKBINDER_APP_END */
+var $=function(id){return document.getElementById(id)};
+var state={bytes:null,name:"booklet",pages:0,plan:null};
+var PAPERS={a4:[841.89,595.28],letter:[792,612],a3:[1190.55,841.89],tabloid:[1224,792]};
+
+/* Pure imposition: returns signatures of sheets {front:[l,r],back:[l,r]}
+   Page tokens: 1-based source page, 0 = padding blank,
+   negative = flyleaf (-1.. front, -101.. back). */
+function impose(totalPages,sigSize,flyF,flyB){
+  var seq=[],i;
+  for(i=0;i<flyF;i++)seq.push(-1-i);
+  for(i=1;i<=totalPages;i++)seq.push(i);
+  for(i=0;i<flyB;i++)seq.push(-101-i);
+  var sigs=[],pos=0;
+  while(pos<seq.length){
+    var want=sigSize>0?sigSize:seq.length;
+    var chunk=seq.slice(pos,pos+want);pos+=want;
+    while(chunk.length%4)chunk.push(0);
+    var n=chunk.length,sheets=[];
+    for(var s=0;s<n/4;s++){
+      sheets.push({
+        front:[chunk[n-1-2*s],chunk[2*s]],
+        back:[chunk[2*s+1],chunk[n-2-2*s]],
+        depth:s
+      });
+    }
+    sigs.push({pages:chunk,sheets:sheets});
+  }
+  return sigs;
+}
+function opts(){
+  return{paper:$("paper").value,sig:+$("sig").value,flyF:Math.max(0,+$("flyF").value|0),
+    flyB:Math.max(0,+$("flyB").value|0),mode:$("mode").value,
+    margin:Math.max(0,+$("margin").value||0),creep:Math.max(0,+$("creep").value||0),
+    altRot:$("altRot").checked,marks:$("marks").checked,fit:$("fit").checked};
+}
+function label(t){return t>0?String(t):t===0?"blank":t>-100?"flyleaf":"flyleaf"}
+function sub(t){return t>0?"page":t===0?"padding":"blank leaf"}
+function render(){
+  if(!state.pages){$("stats").hidden=true;$("prevTitle").hidden=true;$("preview").innerHTML="";return}
+  var o=opts(),sigs=impose(state.pages,o.sig,o.flyF,o.flyB);
+  state.plan={sigs:sigs,o:o};
+  var padded=sigs.reduce(function(a,s){return a+s.pages.length},0);
+  var sheets=sigs.reduce(function(a,s){return a+s.sheets.length},0);
+  $("stPages").textContent=state.pages;$("stPadded").textContent=padded;
+  $("stSheets").textContent=sheets;$("stSigs").textContent=sigs.length;
+  $("stats").hidden=false;$("prevTitle").hidden=false;
+  var html="";
+  sigs.forEach(function(sig,si){
+    html+='<section class="sig"><h3>Signature '+(si+1)+' · '+sig.pages.length+' pages · '+sig.sheets.length+' sheets</h3><div class="sheets">';
+    sig.sheets.forEach(function(sh,shi){
+      html+='<div class="sheet"><p class="cap">Sheet '+(shi+1)+' of '+sig.sheets.length+'</p>';
+      [["Front",sh.front,false],["Back",sh.back,o.altRot]].forEach(function(side){
+        html+='<div class="side" aria-label="'+side[0]+'">';
+        side[1].forEach(function(t){
+          html+='<div class="pg'+(t===0?" blank":t<0?" fly":"")+(side[2]?" rot":"")+'"><b>'+label(t)+'</b><span>'+side[0]+' · '+sub(t)+'</span></div>';
+        });
+        html+='</div>';
+      });
+      html+='</div>';
+    });
+    html+='</div></section>';
+  });
+  $("preview").innerHTML=html;
+  $("generate").disabled=false;
+}
+function setStatus(m){$("status").textContent=m}
+async function loadPdfLib(){
+  if(window.PDFLib)return window.PDFLib;
+  var urls=["https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js",
+            "https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"];
+  for(var i=0;i<urls.length;i++){
+    try{await new Promise(function(res,rej){var s=document.createElement("script");s.src=urls[i];s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+      if(window.PDFLib)return window.PDFLib;}catch(e){}
+  }
+  throw new Error("Could not load pdf-lib from CDN — check connection and retry.");
+}
+async function acceptFile(file){
+  if(!file)return;
+  try{
+    setStatus("Reading "+file.name+" …");
+    var buf=new Uint8Array(await file.arrayBuffer());
+    var lib=await loadPdfLib();
+    var doc=await lib.PDFDocument.load(buf,{ignoreEncryption:true});
+    state.bytes=buf;state.name=file.name.replace(/\.pdf$/i,"")||"booklet";
+    state.pages=doc.getPageCount();
+    setStatus(file.name+" — "+state.pages+" pages. Adjust options with ☰, then generate.");
+    render();
+  }catch(e){setStatus("Could not read that PDF: "+e.message)}
+}
+async function makeSample(){
+  try{
+    setStatus("Building 32-page sample …");
+    var lib=await loadPdfLib(),doc=await lib.PDFDocument.create();
+    var font=await doc.embedFont(lib.StandardFonts.HelveticaBold);
+    for(var i=1;i<=32;i++){
+      var p=doc.addPage([420,595]);
+      p.drawRectangle({x:24,y:24,width:372,height:547,borderColor:lib.rgb(0,0.55,0.65),borderWidth:2});
+      p.drawText(String(i),{x:180,y:300,size:90,font:font,color:lib.rgb(0.04,0.17,0.23)});
+      p.drawText("BOOKBINDER SAMPLE",{x:120,y:530,size:14,font:font,color:lib.rgb(0.9,0.55,0)});
+      p.drawText("page "+i+" of 32",{x:170,y:60,size:13,font:font,color:lib.rgb(0.35,0.45,0.5)});
+    }
+    state.bytes=await doc.save();state.name="bookbinder-sample-32";state.pages=32;
+    setStatus("Sample ready — 32 pages. Generate, print duplex short-edge, fold, staple.");
+    render();
+  }catch(e){setStatus("Sample failed: "+e.message)}
+}
+async function generate(){
+  if(!state.bytes)return;
+  var btn=$("generate");btn.disabled=true;
+  try{
+    setStatus("Imposing pages …");
+    var lib=await loadPdfLib(),o=opts();
+    var src=await lib.PDFDocument.load(state.bytes,{ignoreEncryption:true});
+    var out=await lib.PDFDocument.create();
+    out.setTitle(state.name+" — booklet");out.setCreator("Bookbinder");
+    var embedded=await out.embedPdf(src,src.getPageIndices());
+    var dims=PAPERS[o.paper],W=dims[0],H=dims[1],half=W/2;
+    var marginPt=o.margin*2.83465,creepPt=o.creep*2.83465;
+    var sigs=impose(state.pages,o.sig,o.flyF,o.flyB);
+    var sides=[];
+    sigs.forEach(function(sig){
+      sig.sheets.forEach(function(sh){
+        sides.push({pages:sh.front,back:false,depth:sh.depth,sigSheets:sig.sheets.length});
+        sides.push({pages:sh.back,back:true,depth:sh.depth,sigSheets:sig.sheets.length});
+      });
+    });
+    var ordered=sides;
+    if(o.mode==="fronts")ordered=sides.filter(function(s){return !s.back});
+    else if(o.mode==="backs")ordered=sides.filter(function(s){return s.back});
+    else if(o.mode==="fronts-backs")ordered=sides.filter(function(s){return !s.back}).concat(sides.filter(function(s){return s.back}));
+    ordered.forEach(function(side){
+      var page=out.addPage([W,H]);
+      var creep=creepPt*side.depth;
+      side.pages.forEach(function(t,idx){
+        if(t<=0)return;
+        var emb=embedded[t-1],ew=emb.width,eh=emb.height;
+        var boxW=half-marginPt*1.4,boxH=H-marginPt*2;
+        var scale=o.fit?Math.min(boxW/ew,boxH/eh):Math.min(1,Math.min(boxW/ew,boxH/eh));
+        var w=ew*scale,h=eh*scale;
+        var slotX=idx===0?0:half;
+        var shift=(idx===0?creep:-creep);
+        var x=slotX+(half-w)/2+shift,y=(H-h)/2;
+        if(o.altRot&&side.back){
+          page.drawPage(emb,{x:x+w,y:y+h,width:w,height:h,rotate:lib.degrees(180)});
+        }else{
+          page.drawPage(emb,{x:x,y:y,width:w,height:h});
+        }
+      });
+      if(o.marks){
+        var grey=lib.rgb(0.55,0.65,0.7);
+        page.drawLine({start:{x:half,y:10},end:{x:half,y:26},thickness:0.6,color:grey});
+        page.drawLine({start:{x:half,y:H-26},end:{x:half,y:H-10},thickness:0.6,color:grey});
+        [[10,10],[W-10,10],[10,H-10],[W-10,H-10]].forEach(function(c){
+          page.drawLine({start:{x:c[0]-7,y:c[1]},end:{x:c[0]+7,y:c[1]},thickness:0.6,color:grey});
+          page.drawLine({start:{x:c[0],y:c[1]-7},end:{x:c[0],y:c[1]+7},thickness:0.6,color:grey});
+        });
+      }
+    });
+    var bytes=await out.save();
+    var blob=new Blob([bytes],{type:"application/pdf"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download=state.name+"-booklet-"+o.mode+".pdf";
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+    setStatus("Done — "+ordered.length+" sheet sides, "+Math.round(bytes.length/1024)+" KB. Print 100%, landscape, duplex short-edge.");
+  }catch(e){setStatus("Generate failed: "+e.message)}
+  btn.disabled=false;
+}
+/* wiring */
+var drop=$("drop"),fileInput=$("file");
+drop.addEventListener("click",function(){fileInput.click()});
+drop.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();fileInput.click()}});
+fileInput.addEventListener("change",function(){acceptFile(fileInput.files[0])});
+["dragover","dragenter"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("over")})});
+["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("over")})});
+drop.addEventListener("drop",function(e){acceptFile(e.dataTransfer.files[0])});
+$("sample").addEventListener("click",makeSample);
+$("generate").addEventListener("click",generate);
+["paper","sig","flyF","flyB","mode","margin","creep","altRot","marks","fit"].forEach(function(id){
+  $(id).addEventListener("change",render);$(id).addEventListener("input",render);
+});
+function togglePanel(force){
+  var open=typeof force==="boolean"?force:!document.body.classList.contains("ui-open");
+  document.body.classList.toggle("ui-open",open);
+  $("menuBtn").setAttribute("aria-expanded",open);
+  $("menuBtn").textContent=open?"✕":"☰";
+}
+$("menuBtn").addEventListener("click",function(){togglePanel()});
+$("opts").addEventListener("click",function(){togglePanel(true);window.scrollTo({top:0,behavior:"smooth"})});
+window.__bookbinder={impose:impose,state:state,generate:generate,makeSample:makeSample};
+/* BOOKBINDER_APP_END */
+</script>
+</body></html>
